@@ -91,11 +91,26 @@ namespace mros2
         std::string topic_name,
         int qos);
 
+    // The existing overload above remains Best Effort. Set reliable only for
+    // topic paths that need embeddedRTPS stateful writer/reader semantics.
+    template <class T>
+    Publisher create_publisher(
+        std::string topic_name,
+        int qos,
+        bool reliable);
+
     template <class T>
     Subscriber create_subscription(
         std::string topic_name,
         int qos,
         void (*fp)(T *));
+
+    template <class T>
+    Subscriber create_subscription(
+        std::string topic_name,
+        int qos,
+        void (*fp)(T *),
+        bool reliable);
 
     std::string node_name;
     rtps::Participant *part;

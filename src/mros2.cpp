@@ -621,7 +621,16 @@ namespace mros2
   template <class T>
   Publisher Node::create_publisher(std::string topic_name, int qos)
   {
-    rtps::Writer *writer = domain_ptr->createWriter(*part_ptr, ("rt/" + topic_name).c_str(), message_traits::TypeName<T *>().value(), false);
+    return create_publisher<T>(topic_name, qos, false);
+  }
+
+  template <class T>
+  Publisher Node::create_publisher(std::string topic_name, int qos,
+                                   bool reliable)
+  {
+    rtps::Writer *writer = domain_ptr->createWriter(
+        *part_ptr, ("rt/" + topic_name).c_str(),
+        message_traits::TypeName<T *>().value(), reliable);
     // debug
     std::cout << "[DEBUG] message_traits::TypeName<T *>().value(): " << message_traits::TypeName<T *>().value() << std::endl;
     MROS2_DEBUG("[MROS2LIB] message_traits::TypeName<T *>().value() %s", message_traits::TypeName<T *>().value());
@@ -861,9 +870,19 @@ namespace mros2
   // } SubscribeDataType;
 
   template <class T>
-  Subscriber Node::create_subscription(std::string topic_name, int qos, void (*fp)(T *))
+  Subscriber Node::create_subscription(std::string topic_name, int qos,
+                                       void (*fp)(T *))
   {
-    rtps::Reader *reader = domain_ptr->createReader(*(this->part), ("rt/" + topic_name).c_str(), message_traits::TypeName<T *>().value(), false);
+    return create_subscription<T>(topic_name, qos, fp, false);
+  }
+
+  template <class T>
+  Subscriber Node::create_subscription(std::string topic_name, int qos,
+                                       void (*fp)(T *), bool reliable)
+  {
+    rtps::Reader *reader = domain_ptr->createReader(
+        *(this->part), ("rt/" + topic_name).c_str(),
+        message_traits::TypeName<T *>().value(), reliable);
     if (reader == nullptr)
     {
       MROS2_ERROR("[MROS2LIB] ERROR: failed to create reader in create_subscription()");
